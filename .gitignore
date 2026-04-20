@@ -1,0 +1,30 @@
+# Secrets — never commit
+**/config.env
+**/.env
+**/.env.local
+**/*.secret
+
+# Generated at runtime
+**/logs/
+**/backups/
+**/assets/workflow_map.json
+**/assets/model-prices.json
+
+# Python
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/.venv/
+**/venv/
+
+# OS / editor
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archives (distribute from releases, not repo)
+*.tar.gz
+*.zip
