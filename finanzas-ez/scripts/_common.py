@@ -25,6 +25,8 @@ ALIASES = (  # substring (lowercase) -> alias. Order matters.
     ("lazza", "LAZZA"),
 )
 
+ACTIVAS = ("EZ", "ATA", "TUTTI", "LAZZA")  # con movimiento tributario; el resto (EZPERU, RADICI, BRUGNERA, FRANCISCO) se excluye por defecto
+
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 
 
@@ -65,7 +67,8 @@ def companies(c) -> list[dict]:
 
 def pick_companies(all_companies: list[dict], empresa: str | None) -> list[dict]:
     if not empresa:
-        return all_companies
+        act = [co for co in all_companies if co["alias"] in ACTIVAS]
+        return act or all_companies
     wanted = {e.strip().upper() for e in empresa.split(",") if e.strip()}
     out = [co for co in all_companies if co["alias"] in wanted]  # alias exacto primero
     if not out:  # si no, por fragmento del nombre

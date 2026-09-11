@@ -19,7 +19,9 @@ def test_pick_companies_by_alias_and_substring():
            {"id": 2, "name": "Tutti Alimentos S.A.S.", "alias": "TUTTI", "partner_id": 8}]
     assert [c["id"] for c in cm.pick_companies(cos, "tutti")] == [2]
     assert [c["id"] for c in cm.pick_companies(cos, "LAZZA,TUTTI")] == [1, 2]
-    assert cm.pick_companies(cos, None) == cos
+    assert cm.pick_companies(cos, None) == cos  # ambas activas
+    cos2 = cos + [{"id": 7, "name": "RADICI SAS", "alias": "RADICI", "partner_id": 1}]
+    assert [c["id"] for c in cm.pick_companies(cos2, None)] == [1, 2]  # inactivas fuera por defecto
 
 
 def test_pick_companies_alias_exact_beats_substring():
