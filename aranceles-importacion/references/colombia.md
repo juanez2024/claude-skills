@@ -25,18 +25,26 @@ Notas de mecánica:
 - La columna de índice/desgravación indica cronogramas: la tarifa preferencial puede cambiar de un año a otro. Por eso el script consulta por fecha (`--fecha AAAAMMDD` para una importación futura o pasada).
 - Algunos acuerdos tienen contingentes (cupos) con una tarifa dentro del cupo y otra fuera: use `--completo` para ver `cupos`.
 
-## Impuestos que el arancel MUISCA puede no mostrar
+## Impuestos que el arancel MUISCA no muestra
 
-Revise si la mercancía cae en alguno; si es así, **verifique tarifa y base en la norma vigente** (búsqueda web: Estatuto Tributario y DIAN) y márquelo en la respuesta como "fuera de la consulta arancelaria".
+Se revisan con `fuera_arancel.py revisar --pais CO --subpartida <código> [--plastico]`. Los parámetros, la norma y las fuentes están en `tarifas_fuera_arancel.json`.
 
-| Impuesto | A qué mercancías mirar |
-|---|---|
-| Impuesto a los comestibles ultraprocesados y con alto contenido de azúcares añadidos, sodio o grasas saturadas (Ley 2277 de 2022; Estatuto Tributario arts. 513-6 y siguientes) | Embutidos, snacks, galletería y panadería, confitería, **chocolates y preparaciones con cacao (18.06)**, helados, mermeladas, salsas, cereales, cuando tienen azúcares, sodio o grasas saturadas añadidos por encima de los umbrales. Se causa en la importación y **no es recuperable**: en estos productos puede pesar más que el arancel. Orientación por confirmar: tarifa 20 % desde 2025. La base en importaciones hay que leerla en la norma (hay lecturas con y sin IVA dentro de la base): corra `liquidar.py` con las dos opciones de `--otros-impuestos-base` y muestre el rango. Confirme también si el uso como insumo industrial cambia algo; no lo asuma. |
-| Impuesto a las bebidas ultraprocesadas azucaradas (Ley 2277 de 2022) | Bebidas con azúcares añadidos, concentrados, polvos y jarabes para prepararlas. Tarifa por contenido de azúcar. |
-| Impuesto nacional al consumo | Vehículos, motos, aeronaves y otros bienes del Estatuto Tributario; bolsas plásticas. |
-| Impuesto a los productos plásticos de un solo uso utilizados para envasar, embalar o empacar (Ley 2277 de 2022) | **Envases, empaques y embalajes plásticos de un solo uso** importados para uso propio (tapas, frascos, bolsas, film). Se liquida por gramo de plástico, con tarifa expresada en UVT: para calcularlo se necesita peso unitario, cantidad y la UVT del año. Orientación por confirmar: se declara en una declaración propia del impuesto, no en la declaración de importación; tiene exclusiones y una no causación ligada a certificación de economía circular. Cálculelo aparte y páselo a `liquidar.py` con `--otros-impuestos-valor`. |
-| Impuesto al carbono | Combustibles fósiles. |
-| Impuestos al consumo departamentales | Licores, vinos, cervezas, cigarrillos. |
+| Impuesto | Cuándo mirarlo | Dónde se paga | ¿Recuperable? |
+|---|---|---|---|
+| Comestibles ultraprocesados (ICUI) | Alimentos de las partidas listadas (16.01, 16.02, 17.04, **18.06**, 19.04, 19.05, 20.05-20.08, 21.03, 21.05, 21.06…) con azúcar, sodio o grasa saturada **adicionados** por encima del umbral. Ser insumo industrial no lo excluye. | En la declaración de importación | No: es mayor costo |
+| Bebidas ultraprocesadas azucaradas (IBUA) | Bebidas, concentrados, polvos y jarabes con azúcar añadido | En la declaración de importación | No |
+| Plásticos de un solo uso | Envases, tapas, bolsas, film; también el empaque plástico en que llega cualquier mercancía | Declaración anual propia (no en la importación) | No, y no es deducible |
+| Impuesto nacional al consumo | Vehículos, motos, aeronaves y otros bienes del Estatuto Tributario | — | — |
+| Impuesto al carbono | Combustibles fósiles | — | — |
+| Consumo departamental | Licores, vinos, cervezas, cigarrillos | — | — |
+
+Los tres primeros los calcula `fuera_arancel.py`. Los tres últimos no están en el script: si la mercancía cae ahí, verifique la norma vigente con una búsqueda web y rotule la cifra como "por confirmar".
+
+Orden de la liquidación cuando aplica el ICUI: arancel → IVA sobre (valor en aduana + arancel) → ICUI sobre (valor en aduana + arancel + IVA). `liquidar.py --icui` lo hace así, siguiendo la doctrina de la DIAN citada en el archivo de parámetros.
+
+## Precedentes de clasificación de la DIAN
+
+La DIAN publica sus resoluciones de clasificación arancelaria como PDF sueltos, sin índice consultable por script. Para encontrarlas, haga una búsqueda web restringida al sitio con la subpartida con puntos o el nombre de la mercancía, por ejemplo: `"2106.90.90.00" site:dian.gov.co/normatividad/ClasificacionArancelaria`. Descargue el PDF y léalo: trae la descripción de la mercancía, el análisis y la subpartida asignada. La DIAN tiene además una consulta web de resoluciones anticipadas (enlazada desde https://www.dian.gov.co/aduanas/aspectecmercancias/Paginas/SisResoAnticipada.aspx) que el usuario puede abrir manualmente.
 
 ## Requisitos no tributarios
 

@@ -16,7 +16,7 @@ Las **tasas** salen siempre de `sunat_arancel.py perfil`. Este archivo explica l
 
 Notas de mecánica:
 
-- **IGV + IPM suman 18 %**, pero el reparto entre los dos ha cambiado por ley. Use los dos porcentajes tal como los devuelve SUNAT; no asuma 16 + 2.
+- **IGV + IPM suman 18 %**, pero el reparto cambia cada año por ley (el IPM sube gradualmente). Use los dos porcentajes tal como los devuelve SUNAT; no asuma 16 + 2. Para una importación de un año futuro, el cronograma está en `tarifas_fuera_arancel.json`.
 - **`medidas_impositivas` puede traer varios bloques** (`tipo_producto`): la misma subpartida puede tener tratamientos distintos según el tipo de producto o una ley especial. Si hay más de uno, explique cuál aplica a la mercancía y por qué.
 - **`Seguro`** es la tasa de la tabla que SUNAT aplica sobre el FOB cuando no se presenta póliza. Con póliza, se usa la prima real.
 - **Tipo de cambio**: la liquidación se hace en dólares y se paga en soles al tipo de cambio venta publicado por la SBS, según la fecha que fije la norma aduanera.
@@ -24,14 +24,11 @@ Notas de mecánica:
 
 ## Percepción del IGV en la importación
 
-No es un impuesto adicional sino un **pago anticipado del IGV** que el importador usa luego como crédito. Afecta la caja, no el costo. Régimen de la Ley 29173; verifique los porcentajes vigentes:
+No es un impuesto adicional sino un **pago anticipado del IGV** que el importador descuenta después. Afecta la caja, no el costo. Las tasas, la base, los casos en que no aplica y las fuentes salen de `fuera_arancel.py percepcion --condicion general|usados|agravada`.
 
-- tasa general para la mayoría de importadores (orientación por confirmar: 3,5 %);
-- tasa agravada cuando el importador está en situaciones como primera importación, RUC con domicilio no habido, baja de inscripción o no afecto al IGV (orientación por confirmar: 10 %);
-- tasa especial para bienes usados (orientación por confirmar: 5 %);
-- hay mercancías y sujetos excluidos (por ejemplo, agentes de retención y ciertos bienes listados).
-
-Pregunte la condición del importador si necesita liquidarla; si no la sabe, calcule con la tasa general, rotúlela "por confirmar" y repórtela aparte de los tributos (`liquidar.py --percepcion` ya la separa).
+- Pregunte si es la **primera importación** del importador o si tiene algún problema de RUC: en esos casos aplica la tasa agravada, casi tres veces la general.
+- Para un grupo de subpartidas sensibles a subvaluación (textiles, calzado y otras) se paga el mayor entre el porcentaje y un monto fijo por unidad; la lista no está en el skill.
+- Liquídela con `liquidar.py --percepcion <tasa>`: la reporta aparte de los tributos (`desembolso_total_con_percepcion`).
 
 ## Origen y acuerdos
 

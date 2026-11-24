@@ -1,0 +1,106 @@
+{
+ "validado": "2026-11-24",
+ "nota": "Parámetros de impuestos que NO salen de la consulta arancelaria. Leídos en la norma el día de 'validado'. Cambian por ley o cada año (UVT, UIT, tarifas indexadas): si el año en curso es posterior al último año listado, reconfirme en la fuente antes de usarlos.",
+ "CO": {
+  "icui": {
+   "nombre": "Impuesto a los productos comestibles ultraprocesados (ICUI)",
+   "norma": "Estatuto Tributario arts. 513-6 a 513-13 (Ley 2277 de 2022)",
+   "tarifa_pct_por_anio": {"2023": 10, "2024": 15, "2025": 20},
+   "tarifa_regla": "20 % a partir de 2025",
+   "partidas": {
+    "0404900000": "componentes naturales de la leche con azúcar (excepto arequipe / dulce de leche)",
+    "1601": "embutidos (excepto salchichón, mortadela y butifarra)",
+    "1602": "demás preparaciones y conservas de carne",
+    "1704": "artículos de confitería sin cacao",
+    "1806": "chocolate y demás preparaciones alimenticias que contengan cacao",
+    "1901200000": "mezclas y pastas para productos de panadería, pastelería o galletería",
+    "1904": "productos a base de cereales inflados o tostados",
+    "1905": "productos de panadería, pastelería o galletería (excepto el pan y las obleas)",
+    "2005": "demás hortalizas preparadas o conservadas, sin congelar",
+    "20060000": "hortalizas, frutas y demás confitadas con azúcar",
+    "2007": "confituras, jaleas y mermeladas (excepto bocadillo de guayaba)",
+    "2008": "frutas y demás partes de plantas preparadas o conservadas",
+    "2103": "salsas, condimentos y sazonadores",
+    "2105": "helados",
+    "2106": "preparaciones alimenticias no expresadas en otra parte (excepto 2106.90.21.00 y 2106.90.29.00)"
+   },
+   "excepciones_subpartida": ["2106902100", "2106902900"],
+   "umbrales": {
+    "sodio_mg_por_kcal": 1,
+    "sodio_mg_por_100g": 300,
+    "azucares_anadidos_pct_energia": 10,
+    "grasas_saturadas_pct_energia": 10,
+    "kcal_por_g_azucar": 4,
+    "kcal_por_g_grasa": 9
+   },
+   "condiciones": "Todas a la vez: es comestible; está en una partida listada; es ultraprocesado; se le ADICIONARON como ingrediente azúcares, sal/sodio o grasas; y supera al menos UN umbral del nutriente adicionado. Los umbrales no son acumulativos.",
+   "base_importacion": "La base de los tributos aduaneros adicionada con esos tributos. Doctrina DIAN (Concepto 18714 de 2023): valor en aduana + arancel + demás derechos + IVA. Sentencia C-020 de 2026 declaró exequible la regla.",
+   "pago": "Se liquida y paga en la declaración de importación, junto con los tributos aduaneros.",
+   "insumo_industrial": "No hay exclusión por ser materia prima o presentación institucional: el impuesto es monofásico y grava el ingrediente al importarlo si cumple las condiciones.",
+   "recuperable": false,
+   "tratamiento": "Mayor valor del bien (costo deducible en renta); no da IVA descontable.",
+   "fuentes": [
+    "https://normograma.dian.gov.co/dian/compilacion/docs/estatuto_tributario.htm",
+    "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_18714_2023.htm",
+    "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_16114_2025.htm",
+    "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_7235_2026.htm",
+    "https://www.corteconstitucional.gov.co/relatoria/2026/C-020-26.htm"
+   ]
+  },
+  "plasticos": {
+   "nombre": "Impuesto nacional sobre productos plásticos de un solo uso para envasar, embalar o empacar",
+   "norma": "Ley 2277 de 2022 arts. 50-53; Resolución DIAN 000005 de 2026; Sentencia C-099 de 2025",
+   "tarifa_uvt_por_gramo": 0.00005,
+   "uvt_cop_por_anio": {"2026": 52374},
+   "base": "Peso en gramos del envase, embalaje o empaque plástico de un solo uso (el producto completo si mezcla plástico con otros materiales).",
+   "sujeto": "El importador. Desde el 25-jul-2025 se gravan todas las importaciones: para uso propio, para revender, y el empaque que llega conteniendo otra mercancía (incluidas materias primas).",
+   "pago": "NO se paga en la declaración de importación: se declara una vez al año en el Formulario 330 (con el Formato 3300) y se paga con recibo 490, hacia febrero del año siguiente.",
+   "exclusiones": "Productos del parágrafo del art. 5 de la Ley 2232 de 2022 (p. ej. uso médico o farmacéutico, químicos peligrosos, empaques de alimentos que requieren plástico por razones de higiene, ciertos productos de la canasta familiar). No se causa sobre los gramos amparados por una Certificación de Economía Circular vigente antes de declarar.",
+   "doctrina": "Tapas plásticas: gravadas si por sí solas son un producto plástico de un solo uso que cierra o cubre (Oficio DIAN 7388 de 2026). Empaque que llega con la mercancía: gravado (Oficio 7878 de 2026). Resina y materias primas para fabricar plásticos: no gravadas. Envase vacío importado para llenarlo: gravado por el texto de la norma; no hay oficio literal sobre ese caso.",
+   "recuperable": false,
+   "tratamiento": "No es deducible en renta.",
+   "fuentes": [
+    "https://normograma.dian.gov.co/dian/compilacion/docs/ley_2277_2022.htm",
+    "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0005_2026.htm",
+    "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_7388_2026.htm",
+    "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_7878_2026.htm",
+    "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_11996_2026.htm"
+   ]
+  },
+  "ibua": {
+   "nombre": "Impuesto a las bebidas ultraprocesadas azucaradas (IBUA)",
+   "norma": "Estatuto Tributario arts. 513-1 a 513-5; Resolución DIAN 000247 de 2025",
+   "tarifa_cop_por_100ml_por_anio": {"2026": [{"desde_g": 0, "cop": 0}, {"desde_g": 5, "cop": 40}, {"desde_g": 9, "cop": 68}]},
+   "partidas": "19.01 (excepto 1901.90.20.00 y 1901.20.00.00), 20.09, 21.01, 22.02, 2106.90.21.00 y 2106.90.29.00",
+   "base": "Gramos de azúcar añadido por 100 ml; en concentrados, polvos y jarabes, según la bebida reconstituida de la etiqueta. Impuesto = ml / 100 × tarifa.",
+   "pago": "En la declaración de importación.",
+   "recuperable": false,
+   "fuentes": ["https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0247_2025.htm"]
+  }
+ },
+ "PE": {
+  "percepcion_igv": {
+   "nombre": "Percepción del IGV en la importación",
+   "norma": "Ley 29173, modificada por el Decreto Legislativo 1714 (vigente desde marzo de 2026); DS 104-2026-EF (montos fijos)",
+   "tasas_pct": {"general": 3.5, "usados": 5, "agravada": 10},
+   "agravada_cuando": "Al numerar la declaración el importador: tiene domicilio no habido; RUC de baja o suspendido; no tiene RUC o no lo consigna; hace su PRIMERA importación para el consumo; no está afecto al IGV; omitió declarar 2 períodos en los últimos 12; o figura en la lista SUNAT de sujetos sin capacidad operativa.",
+   "base": "Valor en aduana más todos los tributos que gravan la importación (ad valorem, ISC, IGV, IPM) y, si corresponde, derechos antidumping y compensatorios.",
+   "monto_fijo": "Para 54 subpartidas sensibles a subvaluación (DS 104-2026-EF) se paga el mayor entre el porcentaje y un monto fijo en soles por unidad. La lista no está en este archivo: verifíquela en SUNAT si la mercancía es textil, calzado u otra de riesgo.",
+   "no_aplica": "Entre otros: importadores designados agentes de retención del IGV, sector público, importaciones exoneradas o inafectas, muestras hasta USD 1.000, envíos de entrega rápida hasta USD 2.000, Amazonía, y los bienes de las subpartidas del Apéndice 2 de la Ley 29173.",
+   "recuperable": true,
+   "tratamiento": "Pago adelantado del IGV: se descuenta del IGV a pagar. Afecta la caja, no el costo.",
+   "tipo_cambio": "Tipo de cambio promedio ponderado venta de la SBS a la fecha de numeración de la declaración.",
+   "fuentes": [
+    "https://orientacion.sunat.gob.pe/node/1189",
+    "https://www.sunat.gob.pe/orientacionaduanera/pagosgarantias/index.html",
+    "https://busquedas.elperuano.pe/api/visor_html/2483559-6",
+    "https://busquedas.elperuano.pe/dispositivo/NL/2526085-1"
+   ]
+  },
+  "igv_ipm": {
+   "nota": "El arancel de SUNAT ya devuelve el reparto vigente; esta tabla sirve para importaciones de años siguientes.",
+   "por_anio": {"2026": {"igv": 15.5, "ipm": 2.5}, "2027": {"igv": 15.0, "ipm": 3.0}, "2028": {"igv": 14.5, "ipm": 3.5}, "2029": {"igv": 14.0, "ipm": 4.0}},
+   "fuentes": ["https://orientacion.sunat.gob.pe/node/1737"]
+  }
+ }
+}

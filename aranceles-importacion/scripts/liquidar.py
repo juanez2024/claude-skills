@@ -9,6 +9,7 @@ customs exchange rate of the declaration date, outside this script.
 Examples:
   liquidar.py --pais CO --fob 10000 --flete 800 --seguro 50 --arancel 15 --iva 19
   liquidar.py --pais CO --cif 10850 --arancel 0 --iva 19 --antidumping-pct 12.5
+  liquidar.py --pais CO --cif 10850 --arancel 0 --iva 19 --icui 20
   liquidar.py --pais PE --cif 10850 --arancel 6 --isc 0 --igv 15.5 --ipm 2.5 --percepcion 3.5
   liquidar.py --pais PE --fob 10000 --flete 800 --seguro-pct 1.5 --arancel 0 --igv 15.5 --ipm 2.5
 
@@ -33,6 +34,11 @@ def pct(base, rate):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252 and choke on accents
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(description="Liquidación de tributos de importación (CO / PE).")
     ap.add_argument("--pais", required=True, choices=["CO", "PE"])
     ap.add_argument("--cif", type=float, help="valor en aduana (CIF). Alternativa: --fob/--flete/--seguro")
@@ -47,6 +53,9 @@ def main():
     ap.add_argument("--antidumping-valor", type=float, default=0.0, help="monto fijo total")
     ap.add_argument("--iva", type=float, help="CO: %% IVA")
     ap.add_argument("--consumo", type=float, default=0.0, help="CO: %% impuesto nacional al consumo, si aplica")
+    ap.add_argument("--icui", type=float, default=0.0,
+                    help="CO: %% del impuesto a comestibles ultraprocesados (tómelo de fuera_arancel.py icui). "
+                         "Base: valor en aduana + arancel + IVA (Concepto DIAN 18714 de 2023)")
     ap.add_argument("--otros-impuestos-pct", type=float, default=0.0,
                     help="CO: %% de otro impuesto nacional causado en la importación, si aplica")
     ap.add_argument("--otros-impuestos-base", choices=["cif_arancel", "cif_arancel_iva"], default="cif_arancel",
@@ -104,6 +113,12 @@ def main():
             consumo = pct(base_iva, a.consumo)
             line("Impuesto nacional al consumo", base_iva, a.consumo, consumo)
             total += consumo
+        if a.icui:
+            base_icui = base_iva + iva
+            icui = pct(base_icui, a.icui)
+            line("Impuesto a comestibles ultraprocesados (ICUI)", base_icui, a.icui, icui,
+                 "no recuperable; base = valor en aduana + arancel + IVA (Concepto DIAN 18714 de 2023)")
+            total += icui
         if a.otros_impuestos_pct:
             base_otros = base_iva + (iva if a.otros_impuestos_base == "cif_arancel_iva" else D(0))
             otros = pct(base_otros, a.otros_impuestos_pct)

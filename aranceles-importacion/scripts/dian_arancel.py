@@ -355,6 +355,11 @@ def cmd_perfil(args):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252 and choke on accents
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(description="Consulta en vivo del arancel de aduanas de Colombia (DIAN MUISCA).")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("estructura", help="árbol de partidas/subpartidas bajo un código (2 a 10 dígitos)")

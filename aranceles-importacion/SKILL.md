@@ -21,9 +21,11 @@ Los scripts están en `scripts/` dentro de la carpeta de este skill (use la ruta
 | Ver el árbol de subpartidas | `dian_arancel.py estructura 1806` | `sunat_arancel.py estructura 1806` |
 | Notas legales de sección y capítulo | `dian_arancel.py notas 18` | (las mismas: Sistema Armonizado / NANDINA) |
 | Buscar por palabra | `dian_arancel.py indice "chocolate"` | `sunat_arancel.py buscar chocolate` |
-| Precedentes de clasificación | — | `sunat_arancel.py resoluciones 1806900000` (por subpartida candidata; por palabra es ruidoso) |
+| Precedentes de clasificación | — | `sunat_arancel.py resoluciones 1806900000` (subpartida real de 10 dígitos o los 8 NANDINA, no rellenada con ceros; por palabra es ruidoso) |
 | Tributos y medidas de una subpartida | `dian_arancel.py perfil 1806900090 --pais china` | `sunat_arancel.py perfil 1806900000 --pais china` |
+| Impuestos que el arancel no muestra | `fuera_arancel.py revisar --pais CO --subpartida ...` | `fuera_arancel.py revisar --pais PE --subpartida ...` |
 | Liquidar | `liquidar.py --pais CO ...` | `liquidar.py --pais PE ...` |
+| Catálogo propio de lo ya clasificado | `catalogo.py buscar "..."` / `catalogo.py guardar ...` | (el mismo catálogo guarda ambos países) |
 
 Opciones útiles de `dian_arancel.py perfil`: `--fecha AAAAMMDD` (tarifa vigente en otra fecha, p. ej. la llegada prevista) y `--completo` (agrega cupos, bienes de capital y precios de referencia).
 
@@ -38,6 +40,10 @@ Particularidades que ahorran pasos:
 Si un script no logra conectarse (el portal está caído o no hay red), dígalo y no rellene con cifras de memoria. Alternativa: que el usuario abra el portal oficial y le pegue el resultado, o reintentar más tarde.
 
 ## Flujo
+
+### 0. Mirar el catálogo propio
+
+Antes de clasificar, ejecute `catalogo.py buscar "<nombre o palabras clave>"`. Si la mercancía ya fue clasificada (misma composición y presentación), use esa subpartida y dígalo ("ya clasificada el AAAA-MM-DD"), y pase directo al paso 3: las tarifas se consultan en vivo siempre, porque el catálogo guarda la decisión, no los impuestos. Si la mercancía de ahora difiere en algo que decide la subpartida, clasifique de nuevo.
 
 ### 1. Entender la mercancía
 
@@ -58,7 +64,7 @@ Siga las Reglas Generales Interpretativas en orden (resumen y trampas frecuentes
 1. Ubique el capítulo y la partida candidata(s) (4 dígitos). Si hay más de una razonable, lleve todas adelante.
 2. Lea las **notas legales** con `dian_arancel.py notas <capítulo>` de cada capítulo candidato. Las notas excluyen e incluyen cosas que el texto de la partida no deja ver, y mandan sobre la intuición.
 3. Baje con `estructura` y compare los textos **del mismo nivel** (primero un guion, luego dos, luego tres). "Los demás" solo se elige después de descartar las específicas.
-4. Busque precedentes con `sunat_arancel.py resoluciones <subpartida candidata>`. Son mercancías reales ya clasificadas por la autoridad; sirven para ambos países hasta el octavo dígito. Un precedente equivalente es la mejor razón para una confianza alta.
+4. Busque precedentes con `sunat_arancel.py resoluciones <subpartida candidata>`. Son mercancías reales ya clasificadas por la autoridad; sirven para ambos países hasta el octavo dígito. Un precedente equivalente es la mejor razón para una confianza alta. En casos dudosos con destino Colombia, busque además resoluciones de la DIAN (cómo, en `references/colombia.md`).
 5. Cierre los 10 dígitos **por separado en cada país de destino** con su propia `estructura`. Colombia y Perú comparten los 8 primeros (NANDINA) y difieren en los dos últimos: `1806.90.00.90` existe en Colombia y no en Perú, donde es `1806.90.00.00`.
 
 Declare la confianza de la clasificación:
@@ -82,18 +88,24 @@ Reglas que evitan los errores caros:
 - **Medidas de defensa comercial** (antidumping, salvaguardias) se suman al arancel y dependen del origen y a veces del fabricante. Si aparecen, repórtelas siempre.
 - **Lista vacía significa "la fuente no registra esa medida"**, no "no existe". Los impuestos que no viven en el arancel (ver abajo) hay que revisarlos aparte.
 
-Luego revise lo que el arancel no muestra, según el país:
+Luego revise **siempre** lo que el arancel no muestra: `fuera_arancel.py revisar --pais <CO|PE> --subpartida <código>` (agregue `--plastico` si la mercancía es, o llega en, envase o empaque plástico de un solo uso). Dice qué impuestos pueden aplicar y qué dato falta para decidirlo. En alimentos y empaques estos impuestos pueden pesar más que el arancel, y no son recuperables.
 
-- Colombia → `references/colombia.md` (base del IVA, impuestos saludables, consumo, plásticos, carbono, licencias y vistos buenos).
-- Perú → `references/peru.md` (ISC, percepción del IGV, derechos específicos, mercancías restringidas).
+- **Colombia, comestibles ultraprocesados (ICUI):** `fuera_arancel.py icui` evalúa los umbrales con la tabla nutricional por 100 g. Si aplica, liquídelo con `liquidar.py --icui <tarifa>`. Si falta la tabla nutricional, pídala; mientras tanto muestre el escenario con y sin el impuesto.
+- **Colombia, plásticos de un solo uso:** `fuera_arancel.py plasticos` con gramos por unidad y cantidad. Sale en pesos y se paga en una declaración anual, no en la importación: repórtelo aparte.
+- **Colombia, bebidas azucaradas (IBUA):** `fuera_arancel.py ibua`.
+- **Perú, percepción del IGV:** `fuera_arancel.py percepcion --condicion general|usados|agravada`; pregunte si es la primera importación del importador, porque cambia la tasa.
 
-Cuando uno de esos impuestos pueda aplicar a la mercancía, verifique la norma vigente con una búsqueda web antes de dar la tarifa, y márquelo como "fuera de la consulta arancelaria". Si no tiene búsqueda web o no logra confirmarlo, diga que el impuesto puede aplicar, dé la cifra de orientación del archivo de referencia rotulada como "por confirmar" y manténgala fuera de los totales.
+Los parámetros de esos cálculos están en `references/tarifas_fuera_arancel.json` con su norma, sus fuentes y la fecha en que se validaron. Cite esa fecha, rotule estos impuestos como "fuera de la consulta arancelaria", y si el script emite una advertencia de vigencia (cambió el año), reconfirme en la fuente antes de dar la cifra. El resto de la mecánica y los requisitos no tributarios están en `references/colombia.md` y `references/peru.md`.
 
 ### 4. Liquidar (si hay valores)
 
-Si el usuario dio valores (FOB/CIF, flete, seguro), calcule con `liquidar.py` usando **las tasas que acaba de consultar** y arme la tabla con sus `lineas`. No haga la aritmética a mano: las bases son en cascada y es fácil equivocarse. Corra un escenario por cada tarifa posible (general y preferencial) y muéstrelos lado a lado. Impuestos por gramo o por unidad se calculan aparte y se pasan con `--otros-impuestos-valor`. En Perú, `--percepcion` se reporta aparte (`desembolso_total_con_percepcion`) porque es caja, no tributo. Si no dio valores, muestre las tasas y ofrezca liquidar; un ejemplo sobre CIF 10.000 ayuda a dimensionar.
+Si el usuario dio valores (FOB/CIF, flete, seguro), calcule con `liquidar.py` usando **las tasas que acaba de consultar** y arme la tabla con sus `lineas`. No haga la aritmética a mano: las bases son en cascada y es fácil equivocarse. Corra un escenario por cada tarifa posible (general y preferencial) y muéstrelos lado a lado. Lo que se paga en la declaración de importación va dentro de la liquidación (ICUI con `--icui`; otros montos fijos con `--otros-impuestos-valor`); lo que se paga aparte, como el impuesto a plásticos de Colombia (en pesos, declaración anual), se muestra en una línea separada debajo. En Perú, `--percepcion` se reporta aparte (`desembolso_total_con_percepcion`) porque es caja, no tributo. Si no dio valores, muestre las tasas y ofrezca liquidar; un ejemplo sobre CIF 10.000 ayuda a dimensionar.
 
 Separe siempre lo que es **costo** (arancel, antidumping, ISC, consumo) de lo que es **recuperable** (IVA descontable, IGV/IPM como crédito fiscal, percepción).
+
+### 5. Guardar la decisión
+
+Cuando la clasificación quede con confianza alta, o el usuario la confirme, ofrezca guardarla en el catálogo (`catalogo.py guardar --nombre ... --co ... --pe ... --confianza ... --sustento ...`), con el nombre con que el equipo conoce el insumo; si solo se trabajó un país de destino, guarde solo ese (`--co` o `--pe`). Así la próxima consulta responde igual sin reclasificar. No guarde clasificaciones de confianza baja sin que el usuario lo pida.
 
 ## Formato de la respuesta
 

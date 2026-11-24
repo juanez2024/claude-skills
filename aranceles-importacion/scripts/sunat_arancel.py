@@ -227,7 +227,10 @@ def cmd_resoluciones(args):
             "nota": "Precedentes: mercancías concretas que SUNAT ya clasificó. Obligan solo al solicitante, pero "
                     "muestran el criterio de la autoridad. Como PE y CO comparten NANDINA (8 dígitos), también "
                     "orientan la clasificación en Colombia. SUNAT muestra las más recientes primero.",
-            "filas": rows[: args.max]}
+            "filas": rows[: args.max],
+            **({"sugerencia": "Sin resultados. Por subpartida, SUNAT busca por prefijo: use un código que exista "
+                              "(10 dígitos reales, no rellenado con ceros) o solo los 8 dígitos NANDINA, p. ej. 18062090."}
+               if not rows else {})}
 
 
 def parse_measures(detail):
@@ -258,6 +261,27 @@ def convention_rows(page):
             if item.get("PAIS"):
                 out.append(item)
     return out
+
+
+def preferential(row, general):
+    """Ad valorem payable under a convention row, when it can be computed from SUNAT's columns."""
+    def num(text):
+        m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*%\s*", text or "")
+        return float(m.group(1)) if m else None
+    base = row.get("ARANCEL BASE/PREFERENCIAL", "")
+    lib = num(row.get("PORCENTAJE LIBERADO ADV", ""))
+    value = None
+    if "/" in base:
+        value = num(base.split("/")[1])
+    elif lib is not None and lib >= 100:
+        value = 0.0
+    elif lib is not None and num(base) is not None:
+        value = num(base) * (1 - lib / 100)
+    if value is None:
+        return None
+    if general is not None:
+        value = min(value, general)
+    return round(value, 3)
 
 
 def restriction_rows(page):
@@ -296,6 +320,12 @@ def cmd_perfil(args):
     if args.pais:
         target = norm(args.pais)[:10]  # SUNAT truncates country names to 10 chars
         conv = [r for r in conv if norm(r["PAIS"]).startswith(target) or target.startswith(norm(r["PAIS"]))]
+    m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*%\s*", blocks[0].get("Ad / Valorem", ""))
+    general = float(m.group(1)) if m else None
+    for row in conv:
+        pref = preferential(row, general)
+        if pref is not None:
+            row["ad_valorem_a_pagar_pct_calculado"] = pref
     out["convenios"] = conv
     out["restricciones"] = restriction_rows(client.request(PATH + "?accion=consultarPartidaRestriccion" + q))
     mins = client.request(PATH + "?accion=consultarPartidaDescripciones" + q)
@@ -307,6 +337,7 @@ def cmd_perfil(args):
         "'6%/0%' = base/preferencial); solo aplica con certificado de origen válido, y las filas con "
         "OBSERVACION o P.NALADISA aplican solo a la mercancía allí descrita. Seguro = tasa de la tabla "
         "de seguros que SUNAT usa cuando no hay póliza. N.A. = no aplica a la subpartida. "
+        "ad_valorem_a_pagar_pct_calculado = lo que se pagaría con ese convenio (calculado; tope: el general). "
         "tipo_producto es el rótulo del tratamiento vigente (con un solo bloque no indica régimen especial). "
         "En convenios, un 'ARANCEL BASE' sin barra (p. ej. 9%) es el arancel base histórico del acuerdo sobre el "
         "que se aplica el porcentaje liberado, no lo que se paga. descripcion trae solo el último nivel: el texto "
@@ -316,6 +347,11 @@ def cmd_perfil(args):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252 and choke on accents
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(description="Consulta en vivo del arancel de aduanas del Perú (SUNAT).")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("estructura", help="subpartidas nacionales bajo una partida (4 a 10 dígitos)")
